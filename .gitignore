@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📊 Painel Mini Índice</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:linear-gradient(135deg,#0a0a1a,#1a1a2e,#16213e);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+.container{background:rgba(255,255,255,0.03);backdrop-filter:blur(20px);border-radius:24px;padding:30px;max-width:1000px;width:100%;border:1px solid rgba(255,255,255,0.08);box-shadow:0 30px 80px rgba(0,0,0,0.6)}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;flex-wrap:wrap;gap:10px;border-bottom:1px solid rgba(255,255,255,0.05);padding-bottom:15px}
+.logo h1{color:#fff;font-size:22px;font-weight:700}
+.badge{background:rgba(79,195,247,0.2);color:#4fc3f7;font-size:10px;padding:2px 10px;border-radius:12px;font-weight:600;border:1px solid rgba(79,195,247,0.3);margin-left:8px}
+.status-bar{display:flex;gap:15px;align-items:center;color:#8899aa;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#00c853;box-shadow:0 0 10px rgba(0,200,83,0.3);animation:pulse 2s infinite}
+.timestamp{color:#4fc3f7;font-weight:600;font-size:12px;background:rgba(79,195,247,0.1);padding:4px 12px;border-radius:12px}
+.main{background:rgba(255,255,255,0.03);border-radius:20px;padding:35px 30px 30px;text-align:center;margin-bottom:25px;border:2px solid rgba(255,255,255,0.06)}
+.pct{font-size:80px;font-weight:900;color:#fff;line-height:1;letter-spacing:-2px}
+.pct-sinal{font-size:28px;font-weight:700;opacity:0.6;color:#fff}
+.dir{font-size:32px;font-weight:700;margin-top:8px;letter-spacing:3px;text-transform:uppercase}
+.emoji{font-size:52px;margin-top:5px}
+.sub{color:#8899aa;font-size:13px;margin-top:12px}
+.barra{margin:20px 0 30px}
+.bg-barra{background:rgba(255,255,255,0.06);border-radius:12px;height:14px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,0.3)}
+.fill-barra{height:100%;background:linear-gradient(90deg,#ff1744,#ffab00,#00c853);border-radius:12px;transition:width .8s cubic-bezier(0.4,0,0.2,1);width:50%}
+.labels{display:flex;justify-content:space-between;margin-top:10px;color:#8899aa;font-size:12px;font-weight:600;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:20px}
+.card{background:rgba(255,255,255,0.03);border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(255,255,255,0.06);transition:.3s}
+.card:hover{background:rgba(255,255,255,0.08);transform:translateY(-2px)}
+.nome{color:#ccddee;font-size:13px;font-weight:500}
+.sinal{font-size:20px;font-weight:700}
+.alta{color:#00c853}
+.baixa{color:#ff1744}
+footer{margin-top:25px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-top:1px solid rgba(255,255,255,0.05);padding-top:15px}
+footer p{color:#667788;font-size:12px}
+.btn{background:rgba(79,195,247,0.1);color:#4fc3f7;border:1px solid rgba(79,195,247,0.2);padding:6px 18px;border-radius:12px;font-size:12px;cursor:pointer;transition:.3s;font-weight:600}
+.btn:hover{background:rgba(79,195,247,0.2);transform:scale(1.05)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media(max-width:768px){.container{padding:20px 15px}.pct{font-size:56px}.dir{font-size:24px}.emoji{font-size:40px}.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.pct{font-size:40px}.dir{font-size:18px}.emoji{font-size:32px}.grid{grid-template-columns:1fr}.logo h1{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div class="logo"><h1>📊 Mini Índice <span class="badge">B3</span></h1></div>
+<div class="status-bar"><span><span class="dot" id="dot"></span> <span id="status">Online</span></span><span class="timestamp" id="ts">⏳ Carregando...</span></div>
+</header>
+<div class="main">
+<div><span class="pct" id="pct">--</span><span class="pct-sinal">%</span></div>
+<div class="dir" id="dir">CARREGANDO...</div>
+<div class="emoji" id="emoji">⏳</div>
+<div class="sub" id="sub">Analisando ativos...</div>
+</div>
+<div class="barra">
+<div class="bg-barra"><div class="fill-barra" id="barra" style="width:50%"></div></div>
+<div class="labels"><span>🔴 VENDEDOR</span><span>⚖️ NEUTRO</span><span>🟢 COMPRADOR</span></div>
+</div>
+<div class="grid" id="grid"></div>
+<footer><p>🔄 Atualização a cada <strong>5min</strong></p><button class="btn" onclick="buscar()">⟳ Atualizar</button></footer>
+</div>
+<script>
+const C={ativos:{"S&P 500 FUTURO":{t:"^GSPC",i:!1,p:1},"EWZ (ETF BRASIL)":{t:"EWZ",i:!1,p:1},"ADR VALE":{t:"VALE",i:!1,p:1},"BR ADR PETROBRAS":{t:"PBR",i:!1,p:1},"ADR ITAÚ":{t:"ITUB",i:!1,p:1},"VIX (MEDO)":{t:"^VIX",i:!0,p:1},"DXY (DÓLAR)":{t:"DX-Y.NYB",i:!0,p:1},"DÓLAR FUTURO":{t:"USDBRL=X",i:!0,p:1},"USD/BRL":{t:"USDBRL=X",i:!0,p:1},"JUROS (TNX)":{t:"^TNX",i:!0,p:1}},p:"5d",iv:"5m",m:9,la:60,lb:40};let u=!1;
+async function f(t){try{const r=await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${t}?range=${C.p}&interval=${C.iv}`);if(!r.ok)return null;const d=await r.json(),q=d.chart.result[0];if(!q)return null;const c=q.indicators.quote[0].close;return c.filter(x=>x!==null)}catch(e){return null}}
+function s(c,i){if(!c||c.length<C.m)return null;const l=c[c.length-1],sm=c.slice(-C.m).reduce((a,b)=>a+b,0),med=sm/C.m;let sig=l>med?"alta":"baixa";return i?sig==="alta"?"baixa":"alta":sig}
+async function buscar(){if(u)return;u=!0;document.getElementById("status").textContent="Atualizando...";const res={};let pa=0,pt=0;const ps=Object.entries(C.ativos).map(async([nome,cfg])=>{const cl=await f(cfg.t),sig=s(cl,cfg.i);if(sig){res[nome]={s:sig,p:cfg.p,t:cfg.t};pt+=cfg.p;if(sig==="alta")pa+=cfg.p}});await Promise.all(ps);let pct=pt>0?(pa/pt)*100:50,pb=100-pct;let dir,cor,emj;if(pct>=C.la){dir="COMPRADOR";cor="#00c853";emj="🚀"}else if(pct<=C.lb){dir="VENDEDOR";cor="#ff1744";emj="📉"}else{dir="NEUTRO";cor="#ffab00";emj="⚖️"}atualizar({r:res,pa:Math.round(pct*10)/10,pb:Math.round(pb*10)/10,d:dir,c:cor,e:emj,t:Object.keys(res).length});document.getElementById("status").textContent="Online";u=!1}
+function atualizar(d){const n=new Date();document.getElementById("ts").textContent=`🕐 ${n.toLocaleString("pt-BR")}`;document.getElementById("pct").textContent=d.pa;document.getElementById("dir").textContent=d.d;document.getElementById("dir").style.color=d.c;document.getElementById("emoji").textContent=d.e;document.getElementById("sub").textContent=`${d.t} ativos • ${d.pb}% baixa`;document.getElementById("barra").style.width=`${d.pa}%`;const g=document.getElementById("grid");g.innerHTML="";Object.entries(d.r).forEach(([nome,info])=>{const card=document.createElement("div");card.className="card";const sig=info.s==="alta"?"▲":"▼",cls=info.s==="alta"?"alta":"baixa";card.innerHTML=`<span class="nome">${nome}</span><span class="sinal ${cls}">${sig}</span>`;g.appendChild(card)})}
+document.addEventListener("DOMContentLoaded",()=>{buscar();setInterval(buscar,5*60*1000)});
+</script>
+</body>
+</html>
